@@ -229,7 +229,7 @@
         ? '<div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><div class="field" style="width:160px"><label for="cN">몇 개 만들까요?</label><input class="inp num" id="cN" type="number" min="1" max="1000" value="' + esc(S.codeN || 10) + '"></div><button class="btn primary" id="mkCodes">' + ic('ticket', 16, 2) + '코드 만들기</button><span class="help" style="color:var(--mute);font-size:13px;padding-bottom:12px">이름 없이 번호로만 관리돼요. 나눠 줄 때 이름을 적어 두면 편해요.</span></div>'
         : '<div class="field"><label for="cNames">한 줄에 한 명씩 (이름, 사번, 부서 등 관리자만 보는 메모)</label><textarea class="inp" id="cNames" rows="5" placeholder="인재개발팀 홍길동\n연구윤리팀 김연구\n…">' + esc(S.codeNames || '') + '</textarea></div><div style="display:flex;gap:10px;align-items:center;margin-top:10px"><button class="btn primary" id="mkCodes">' + ic('ticket', 16, 2) + '줄 수만큼 코드 만들기</button><span style="font-size:13px;color:var(--mute)" id="cCount">0명</span></div>') +
       '<div style="margin-top:14px;display:flex;gap:10px;padding:12px 14px;border-radius:12px;background:var(--kird-50);color:var(--kird-dd);font-size:13px;line-height:1.55">' + ic('shield', 17, 2) + '<span>만든 코드는 아래 목록에서 <b>언제든 다시 볼 수 있어요</b> (관리자만). 「목록 CSV」나 「카드 인쇄」로 나눠 주세요. 코드가 새어 나갔다면 「재발급」하면 옛 코드는 바로 막히고, 그 사람의 기존 입찰은 그대로 남아요.</span></div></div></div>' +
-      '<div class="panel"><div class="ph"><h2>발급한 코드 ' + list.length + '개</h2><span class="badge ok">사용 중 ' + list.filter(x => x.active).length + '</span><div class="x"><input class="inp" id="codeQ" placeholder="이름·번호로 찾기" value="' + esc(S.codeQ) + '" style="height:38px;width:200px"><button class="btn sm" id="codeCsv">' + ic('download', 15) + '목록 CSV</button><button class="btn sm" id="codePrint">' + ic('print', 15) + '카드 인쇄</button><button class="btn sm danger" id="codeDel" disabled>' + ic('trash', 15) + '선택 삭제</button></div></div><div class="scroll">' +
+      '<div class="panel"><div class="ph"><h2>발급한 코드 ' + list.length + '개</h2><span class="badge ok">사용 중 ' + list.filter(x => x.active).length + '</span><div class="x"><input class="inp" id="codeQ" placeholder="이름·번호로 찾기" value="' + esc(S.codeQ) + '" style="height:38px;width:200px"><button class="btn sm" id="codeCsv">' + ic('download', 15) + '목록 CSV</button><button class="btn sm" id="codePrint">' + ic('print', 15) + '카드 인쇄</button><button class="btn sm" id="codeQRs" title="체크한 코드만, 체크가 없으면 보이는 목록 전체를 사람 이름별 PNG로 (ZIP 하나)">' + ic('image', 15) + 'QR 이미지 저장</button><button class="btn sm danger" id="codeDel" disabled>' + ic('trash', 15) + '선택 삭제</button></div></div><div class="scroll">' +
       (shown.length ? '<table class="tbl"><thead><tr><th style="width:36px"><input type="checkbox" id="codeAll" aria-label="전체 선택" style="width:17px;height:17px;accent-color:var(--kird)"></th><th>번호</th><th>이름 · 메모 <span style="font-weight:500">(눌러서 고치기)</span></th><th>코드</th><th>발급</th><th>마지막 접속</th><th class="r">입찰 중</th><th>사용</th><th></th></tr></thead><tbody>' +
         shown.map(x => '<tr' + (x.active ? '' : ' class="hid"') + '><td><input type="checkbox" data-pick="' + x.id + '"' + (S.pick && S.pick[x.id] ? ' checked' : '') + ' aria-label="#' + x.id + ' 선택" style="width:17px;height:17px;accent-color:var(--kird)"></td><td class="num">#' + x.id + '</td><td><input class="inl" data-label="' + x.id + '" value="' + esc(x.label) + '" placeholder="메모 없음" maxlength="60"></td><td style="white-space:nowrap">' + (x.code ? '<span class="codev">' + esc(x.code) + '</span> <button class="btn sm ghost" data-copy="' + esc(x.code) + '" title="복사">' + ic('copy', 14) + '<span class="sr">복사</span></button>' : '<span style="color:var(--faint);font-size:12.5px" title="이 기능 전에 만든 코드라 원래 코드가 저장돼 있지 않아요">확인 불가 · 재발급 필요</span>') + '</td><td>' + esc(fmtDate(x.created_at)) + '</td><td>' + (x.last_at ? esc(ago(x.last_at)) : '<span style="color:var(--faint)">아직</span>') + '</td><td class="r num">' + x.bids + '</td><td><label class="sw"><input type="checkbox" data-act="' + x.id + '"' + (x.active ? ' checked' : '') + '><span class="tr"></span><span class="sr">사용</span></label></td><td style="white-space:nowrap">' + (x.code ? '<button class="btn sm" data-qr="' + x.id + '" title="QR 크게 보기">QR</button> ' : '') + '<button class="btn sm" data-re="' + x.id + '">' + ic('refresh', 14) + '재발급</button></td></tr>').join('') + '</tbody></table>'
         : '<div class="empty">' + ic('ticket', 44, 1.4) + '<div>' + (q ? '찾는 코드가 없어요.' : '아직 발급한 코드가 없어요.') + '</div></div>') + '</div></div>';
@@ -250,6 +250,7 @@
     const url = bidBase();
     $('#codeCsv').onclick = () => MK.downloadCSV('kird-market_codes_list.csv', [['번호', '이름·메모', '참가 코드', '사용', '발급', '마지막 접속', '입찰 중', '입찰 주소']].concat(list.map(x => ['#' + x.id, x.label, x.code || '(재발급 필요)', x.active ? '사용' : '중지', fmtDate(x.created_at), x.last_at ? fmtDate(x.last_at) : '', x.bids, url])));
     $('#codePrint').onclick = () => { const a = shown.filter(x => x.active && x.code); if (!a.length) { toast('인쇄할 코드가 없어요.', 'bad'); return; } printCards(a, url); };
+    $('#codeQRs').onclick = e => { const picked = shown.filter(x => S.pick && S.pick[x.id]); const a = (picked.length ? picked : shown).filter(x => x.active && x.code); if (!a.length) { toast('저장할 코드가 없어요.', 'bad'); return; } saveQRs(a, url, e.currentTarget); };
     // 선택 삭제 (입찰한 적 없는 코드만 지워짐)
     S.pick = S.pick || {};
     const syncPick = () => { const n = Object.keys(S.pick).filter(k => S.pick[k]).length; const b = $('#codeDel'); if (b) { b.disabled = !n; b.innerHTML = ic('trash', 15) + '선택 삭제' + (n ? ' (' + n + ')' : ''); } const all = $('#codeAll'); if (all) all.checked = shown.length > 0 && shown.every(x => S.pick[x.id]); };
@@ -295,10 +296,65 @@
   }
   const bidLink = (url, code) => url + '?c=' + encodeURIComponent(String(code || '').replace(/[^0-9A-Za-z]/g, ''));
   const qrSvg = (url, code, size) => window.KQR ? KQR.svg(bidLink(url, code), { size: size, margin: 1, label: '입찰 사이트 바로 가기 QR' }) : '';
+  // ── QR 이미지(PNG) 저장 — 개인별 파일, 여러 명은 ZIP 하나로 (파일 이름 = 이름·메모)
+  function qrCanvas(x, url) {
+    const W = 900, H = 1140, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    const F = '"Pretendard Variable", Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.textAlign = 'center'; g.textBaseline = 'middle';
+    const fit = (t, max, size, wt) => { let f = size; do { g.font = wt + ' ' + f + 'px ' + F; f -= 2; } while (g.measureText(t).width > max && f > 18); };
+    g.fillStyle = '#2F84C5'; fit((S.st && S.st.settings.title) || 'KIRD 나눔마켓', W - 120, 30, 700); g.fillText((S.st && S.st.settings.title) || 'KIRD 나눔마켓', W / 2, 62);
+    const name = x.label || '참가자 #' + x.id; g.fillStyle = '#15202B'; fit(name, W - 100, 58, 800); g.fillText(name, W / 2, 140);
+    const m = KQR.matrix(bidLink(url, x.code)), n = m.length, box = 640, cell = Math.floor(box / (n + 2)), q = cell * (n + 2), ox = (W - q) / 2, oy = 200;
+    g.fillStyle = '#000'; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (m[r][k]) g.fillRect(ox + (k + 1) * cell, oy + (r + 1) * cell, cell, cell);
+    g.fillStyle = '#164E7D'; g.font = '800 64px ui-monospace, Menlo, Consolas, monospace'; g.fillText(x.code, W / 2, oy + q + 70);
+    g.fillStyle = '#3A4757'; fit('휴대폰 카메라로 찍으면 입찰 사이트가 열리고 코드가 자동으로 들어가요.', W - 80, 28, 600); g.fillText('휴대폰 카메라로 찍으면 입찰 사이트가 열리고 코드가 자동으로 들어가요.', W / 2, oy + q + 150);
+    g.fillStyle = '#8A97AA'; g.font = '600 22px ' + F; g.fillText('본인만 쓰세요 · ' + url, W / 2, oy + q + 200);
+    return c;
+  }
+  const qrBlob = (x, url) => new Promise(res => qrCanvas(x, url).toBlob(res, 'image/png'));
+  const safeName = t => String(t || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  function saveBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+  // 압축 없이 담는 ZIP (PNG 는 이미 압축됨) — 한글 파일 이름은 UTF-8 표시(비트 11)로
+  const CRCT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRCT[(c ^ u[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function zipStore(files) {
+    const enc = new TextEncoder(), parts = [], cen = []; let off = 0; const d = new Date();
+    const dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+    for (const f of files) {
+      const nm = enc.encode(f.name), data = f.data, crc = crc32(data), h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true);
+      h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+      parts.push(h.buffer, nm, data);
+      const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, dt, true); c.setUint16(14, dd, true);
+      c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+      cen.push(c.buffer, nm); off += 30 + nm.length + data.length;
+    }
+    const csz = cen.reduce((a, b) => a + b.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csz, true); e.setUint32(16, off, true);
+    return new Blob(parts.concat(cen, [e.buffer]), { type: 'application/zip' });
+  }
+  async function saveQRs(codes, url, btn) {
+    const a = codes.filter(x => x.code); if (!a.length) { toast('저장할 코드가 없어요.', 'bad'); return; }
+    const orig = btn ? btn.innerHTML : ''; if (btn) btn.disabled = true;
+    try {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      if (a.length === 1) { saveBlob(await qrBlob(a[0], url), (safeName(a[0].label) || '참가자_' + a[0].id) + '.png'); toast('QR 이미지를 저장했어요.', 'ok'); return; }
+      const used = {}, files = [];
+      for (let i = 0; i < a.length; i++) {
+        if (btn) btn.innerHTML = '<span class="spin dark"></span>QR 만드는 중 ' + (i + 1) + ' / ' + a.length;
+        let nm = safeName(a[i].label) || '참가자_' + a[i].id; if (used[nm]) nm += '_' + a[i].id; used[nm] = 1;
+        files.push({ name: nm + '.png', data: new Uint8Array(await (await qrBlob(a[i], url)).arrayBuffer()) });
+      }
+      saveBlob(zipStore(files), '나눔마켓_QR_' + a.length + '명_' + new Date().toISOString().slice(0, 10) + '.zip');
+      toast('QR 이미지 ' + a.length + '개를 ZIP 하나로 저장했어요. 압축을 풀면 사람 이름별 파일이에요.', 'ok');
+    } catch (e) { toast('QR 이미지를 만들지 못했어요: ' + e.message, 'bad'); }
+    finally { if (btn) { btn.disabled = false; btn.innerHTML = orig; } }
+  }
   function showQR(x, url) {
     codesDlg.innerHTML = '<div class="cd qrv"><h2 id="cdT">' + esc(x.label || '참가자 #' + x.id) + '</h2><div class="qbig">' + qrSvg(url, x.code, 260) + '</div><div class="codev" style="font-size:24px;text-align:center">' + esc(x.code) + '</div>' +
       '<p style="margin:0;text-align:center;color:var(--ink-2);font-size:14px">휴대폰 카메라로 찍으면 입찰 사이트가 열리고 <b>코드가 자동으로 들어가요.</b></p>' +
-      '<div style="display:flex;gap:8px;justify-content:center"><button class="btn" id="qrCopy">' + ic('copy', 16) + '바로 가기 주소 복사</button><button class="btn ghost" id="cdClose">닫기</button></div></div>';
+      '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn primary" id="qrSave">' + ic('download', 16) + '이미지 저장</button><button class="btn" id="qrCopy">' + ic('copy', 16) + '바로 가기 주소 복사</button><button class="btn ghost" id="cdClose">닫기</button></div></div>';
+    $('#qrSave').onclick = e => saveQRs([x], url, e.currentTarget);
     $('#qrCopy').onclick = async () => { try { await navigator.clipboard.writeText(bidLink(url, x.code)); toast('주소를 복사했어요.', 'ok'); } catch (e) { toast('복사하지 못했어요.', 'bad'); } };
     $('#cdClose').onclick = () => codesDlg.close();
     codesDlg.dataset.saved = 1; codesDlg.showModal();
@@ -307,10 +363,11 @@
     const url = bidBase();
     codesDlg.innerHTML = '<div class="cd"><h2 id="cdT">' + esc(title) + '</h2><div class="warn">' + ic('alert', 18, 2.2) + '<span>코드는 「참가 코드」 목록에서 언제든 다시 볼 수 있어요. 바로 나눠 줄 거라면 지금 <b>CSV로 받거나 인쇄</b>하세요.</span></div>' +
       '<div class="list"><table class="tbl"><thead><tr><th>번호</th><th>이름 · 메모</th><th>참가 코드</th><th>QR (바로 입장)</th></tr></thead><tbody>' + codes.map(x => '<tr><td class="num">#' + x.id + '</td><td>' + esc(x.label || '-') + '</td><td class="codev">' + esc(x.code) + '</td><td><span class="qsm">' + qrSvg(url, x.code, 64) + '</span></td></tr>').join('') + '</tbody></table></div>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="cdCsv">' + ic('download', 16) + 'CSV 내려받기</button><button class="btn" id="cdPrint">' + ic('print', 16) + '나눠 줄 카드 인쇄</button><button class="btn" id="cdCopy">' + ic('copy', 16) + '모두 복사</button><button class="btn ghost" id="cdClose" style="margin-left:auto">닫기</button></div></div>';
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="cdCsv">' + ic('download', 16) + 'CSV 내려받기</button><button class="btn" id="cdPrint">' + ic('print', 16) + '나눠 줄 카드 인쇄</button><button class="btn" id="cdQRs">' + ic('image', 16) + 'QR 이미지 저장</button><button class="btn" id="cdCopy">' + ic('copy', 16) + '모두 복사</button><button class="btn ghost" id="cdClose" style="margin-left:auto">닫기</button></div></div>';
     $('#cdCsv').onclick = () => { MK.downloadCSV('kird-market_codes_' + new Date().toISOString().slice(0, 10) + '.csv', [['번호', '이름·메모', '참가 코드', '입찰 주소', '바로 입장 주소(QR)']].concat(codes.map(x => ['#' + x.id, x.label, x.code, url, bidLink(url, x.code)]))); codesDlg.dataset.saved = 1; };
     $('#cdCopy').onclick = async () => { try { await navigator.clipboard.writeText(codes.map(x => (x.label ? x.label + '\t' : '') + x.code).join('\n')); toast('복사했어요.', 'ok'); codesDlg.dataset.saved = 1; } catch (e) { toast('복사하지 못했어요. CSV를 써 주세요.', 'bad'); } };
     $('#cdPrint').onclick = () => { printCards(codes, url); codesDlg.dataset.saved = 1; };
+    $('#cdQRs').onclick = e => { saveQRs(codes, url, e.currentTarget); codesDlg.dataset.saved = 1; };
     $('#cdClose').onclick = () => codesDlg.close();
     codesDlg.dataset.saved = ''; codesDlg.showModal();
     codesDlg.oncancel = null;
