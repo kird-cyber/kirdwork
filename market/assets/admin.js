@@ -167,7 +167,7 @@
       '<div class="row2"><div class="field"><label for="fClose">이 상품만 마감 시각 따로 <span style="font-weight:500;color:var(--mute)">(선택)</span></label><input class="inp" id="fClose" type="datetime-local" value="' + esc(toDT(d.close_at)) + '"><span class="help">비우면 전체 마감 시각(' + (st.settings.close_at ? esc(fmtDate(st.settings.close_at)) : '미정') + ')을 따라요.</span></div>' +
       '<div class="field"><span class="lbl">직원 화면에 보이기</span><div class="swrow"><div><b>' + (d.hidden ? '숨김' : '공개') + '</b><span class="d">끄면 숨김 — 입찰 기록은 남아요</span></div><label class="sw"><input type="checkbox" id="fVis"' + (d.hidden ? '' : ' checked') + '><span class="tr"></span><span class="sr">공개</span></label></div></div></div>' +
       '</div><div class="r"><div class="lbl">사진 <span style="font-weight:500;color:var(--mute)">최대 8장 · 첫 장이 대표</span></div><label class="drop" id="drop">' + ic('upload', 26, 1.8) + '<b>사진을 끌어다 놓거나 눌러서 고르기</b>JPG·PNG · 자동으로 줄여서 올려요<input type="file" id="fFile" accept="image/*" multiple hidden></label><div class="phs" id="phs"></div></div></div>' +
-      '<div class="foot">' + (d.id && !d.count ? '<button type="button" class="btn danger" id="edDel" style="margin-right:auto">' + ic('trash', 16) + '삭제</button>' : '') + '<button type="button" class="btn" data-x>취소</button><button type="submit" class="btn primary" id="edSave">' + ic('check', 16, 2.4) + (d.id ? '저장' : '등록') + '</button></div></form>';
+      '<div class="foot">' + (d.id ? '<button type="button" class="btn danger" id="edDel" style="margin-right:auto">' + ic('trash', 16) + '삭제</button>' : '') + '<button type="button" class="btn" data-x>취소</button><button type="submit" class="btn primary" id="edSave">' + ic('check', 16, 2.4) + (d.id ? '저장' : '등록') + '</button></div></form>';
     $$('[data-x]', itemDlg).forEach(b => b.onclick = () => itemDlg.close());
     const modeNote = () => { };
     $('#fMin').addEventListener('input', e => { const n = String(e.target.value).replace(/[^\d]/g, ''); e.target.value = n ? num(n) : ''; modeNote(); });
@@ -181,8 +181,15 @@
     drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
     $('#edForm').onsubmit = saveItem;
     const del = $('#edDel'); if (del) del.onclick = async () => {
-      if (!confirm('「' + d.name + '」을(를) 지울까요? 되돌릴 수 없어요.')) return;
-      const r = await call('admin.deleteItem', { id: d.id }); if (r.ok) { itemDlg.close(); toast('지웠어요.', 'ok'); load('items'); } else toast(r.error, 'bad');
+      const n = d.count || 0;
+      if (!confirm('No.' + d.no + ' 「' + d.name + '」을(를) 지울까요?\n지운 상품은 되돌릴 수 없어요.' + (n ? '\n\n⚠ 이 상품에는 입찰 ' + n + '건이 있어요. 상품과 함께 입찰 기록도 모두 지워져요.\n(기록을 남기려면 지우는 대신 「직원 화면에 보이기」를 꺼서 숨기세요.)' : ''))) return;
+      if (n && !confirm('정말 지울까요? 입찰 ' + n + '건이 함께 지워져요.')) return;
+      del.disabled = true;
+      const r = await call('admin.deleteItem', { id: d.id, force: n > 0 });
+      del.disabled = false;
+      if (r.ok) { itemDlg.close(); toast('No.' + d.no + ' 상품을 지웠어요.' + (r.bids ? ' 입찰 ' + r.bids + '건도 함께 지웠어요.' : ''), 'ok'); load('items'); }
+      else if (/입찰 기록이 있는 상품은 지울 수 없어요/.test(r.error || '')) toast('서버(Apps Script)가 예전 판이라 입찰이 있는 상품은 못 지워요. 새 Code.gs 를 「배포 관리 → 새 버전」으로 배포해 주세요.', 'bad');
+      else toast(r.error, 'bad');
     };
     itemDlg.showModal(); setTimeout(() => $(d.id ? '#fName' : '#fName').focus(), 40);
   }

@@ -397,8 +397,11 @@
       },
       'admin.deleteItem'(p, tok) {
         needAdmin(tok); const it = store.get('items', Number(p.id)); if (!it) throw err('상품을 찾을 수 없어요.');
-        if (store.list('bids', { item_id: it.id }).length) throw err('입찰 기록이 있는 상품은 지울 수 없어요. 「숨김」을 써 주세요.');
-        store.remove('items', it.id); log('관리자', '상품 삭제', it.no + ' ' + it.name); return { ok: true };
+        // 입찰이 있는 상품은 관리자가 한 번 더 확인(force)했을 때만 — 그 상품의 입찰 기록도 함께 지운다
+        const bids = store.list('bids', { item_id: it.id });
+        if (bids.length && !p.force) { const e = err('이 상품에 입찰 ' + bids.length + '건이 있어요. 지우면 입찰 기록도 함께 지워져요.'); e.code = 'has_bids'; e.bids = bids.length; throw e; }
+        bids.forEach(b => store.remove('bids', b.id)); store.remove('items', it.id);
+        log('관리자', '상품 삭제', it.no + ' ' + it.name + (bids.length ? ' (입찰 ' + bids.length + '건 함께 삭제)' : '')); return { ok: true, bids: bids.length };
       },
       'admin.uploadPhoto'(p, tok) {
         needAdmin(tok);

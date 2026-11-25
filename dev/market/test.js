@@ -80,7 +80,11 @@ function scenario(name, mk) {
   M.call('admin.setHidden', { id: i4, hidden: true }, A);
   ok(!M.call('items', {}, a).items.some(x => x.id === i4), name + ': 숨긴 상품 안 보임');
   ok(!M.call('bid', { itemId: i4, amount: 5000 }, a).ok, name + ': 숨긴 상품 입찰 거절');
-  ok(!M.call('admin.deleteItem', { id: i4 }, A).ok, name + ': 입찰 있는 상품 삭제 거절');
+  ok(!M.call('admin.deleteItem', { id: i4 }, A).ok, name + ': 입찰 있는 상품 — 확인 없이 삭제 거절');
+  { const i6 = M.call('admin.saveItem', { item: { name: '입찰 있는 삭제 상품', min_price: 1000 } }, A).id; M.call('bid', { itemId: i6, amount: 2000 }, a); M.call('bid', { itemId: i6, amount: 3000 }, b);
+    const e6 = M.call('admin.deleteItem', { id: i6 }, A); ok(!e6.ok && e6.code === 'has_bids', name + ': 입찰 있는 상품 — 확인 없이 지우면 입찰 수 안내');
+    const r6 = M.call('admin.deleteItem', { id: i6, force: true }, A);
+    ok(r6.ok && r6.bids === 2 && !M.call('admin.state', {}, A).items.some(x => x.id === i6) && !M.call('admin.dump', {}, A).bids.some(x => x.item_id === i6), name + ': 입찰 있는 상품 — 확인(force) 후 상품·입찰 함께 삭제'); }
   const i5 = M.call('admin.saveItem', { item: { name: '지울 상품', min_price: 1000 } }, A).id;
   ok(M.call('admin.deleteItem', { id: i5 }, A).ok && !M.call('admin.state', {}, A).items.some(x => x.id === i5), name + ': 입찰 없는 상품 삭제');
   // 일시정지
