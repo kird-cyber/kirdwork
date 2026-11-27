@@ -571,8 +571,10 @@ function setRank(m) {
   for (const k of m.teams) if (r.indexOf(k) < 0) r.push(k);
   m.rank = r;
 }
-function beginTurn(m) {
-  // teams that went out during the turn that just ended (several in one turn: the one that dealt less damage counts as out first)
+// teams that went out since the last check (several at once: the one that dealt less damage counts as out first).
+// One team left (or none): the match is over and this returns true. Called when a turn begins, and again right after the
+// sudden-death damage of that turn — so a match ends the moment sudden death wipes a team out, not a shot later (2026-11).
+function checkTeams(m) {
   const live = aliveTeams(m), was = m.liveTeams || m.teams;
   const down = was.filter(k => live.indexOf(k) < 0).sort((a, b) => teamDealt(m, a) - teamDealt(m, b) || m.teams.indexOf(b) - m.teams.indexOf(a));
   for (const k of down) m.fallen.push({ team: k, turnNo: m.turnNo });
@@ -585,9 +587,13 @@ function beginTurn(m) {
       m.tiebreak = tb; if (n !== 1) m.winner = 'draw';
     }
     setRank(m);
-    m.events.push({ type: 'over', winner: m.winner }); return;
+    m.events.push({ type: 'over', winner: m.winner }); return true;
   }
   for (const k of down) m.events.push({ type: 'teamOut', team: k, left: live.length, forfeit: !!(m.forfeits && m.forfeits.indexOf(k) >= 0) });
+  return false;
+}
+function beginTurn(m) {
+  if (checkTeams(m)) return;
   const alive = m.tanks.filter(t => t.alive).sort((a, b) => a.delay - b.delay || a.idx - b.idx);
   let t = alive[0];
   const base = t.delay;
@@ -661,6 +667,9 @@ function beginTurn(m) {
     if (!m.sudden) { m.sudden = true; m.events.push({ type: 'sudden' }); }
     m.suddenN = (m.suddenN || 0) + 1; const pct = Math.min(T.suddenDmgMax, T.suddenDmg + T.suddenDmgStep * (m.suddenN - 1));
     for (const o of m.tanks) if (o.alive) hurt(m, o, Math.round(o.maxhp * pct), 'sudden');
+    // a team wiped out by it: the match ends now if one team is left (no need for the survivor to fire a shot first);
+    // in a three-team match with two teams left, the team is out now and this turn goes on
+    if (checkTeams(m)) return;
     if (!t.alive) { m.phase = 'settle'; m.settle = 0; return; }
   }
   m.phase = 'aim';
