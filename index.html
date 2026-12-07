@@ -5217,6 +5217,8 @@ function createRoomLink(o) {
   };
   const cb = (name, ...a) => { if (o[name]) { try { o[name](...a); } catch (e) { console.error(e); } } };
   r.isHost = () => !!(r.room && r.room.host === r.myId);
+  // host: put the room up again every 30 s, so a relay server that dropped the retained copy has it back for newcomers
+  r.roomBeat = setInterval(() => { if (r.closed) { clearInterval(r.roomBeat); return; } if (r.isHost() && r.mq && r.mq.connected) pub('room', r.room, true); }, 30000);
   r.me = () => r.room && r.room.players.find(p => p.id === r.myId);
   r.meW = () => r.room && watchersOf(r.room).find(p => p.id === r.myId); // I am a spectator in this room
   r.watch = !!o.watch; // join as a spectator
@@ -5253,9 +5255,13 @@ function createRoomLink(o) {
       publishRoom();
     }
     setStatus('online');
-    // no room on this code after a few seconds = wrong or expired link
-    if (!r.room) setTimeout(() => { if (!r.room && !r.closed) cb('onStatus', 'noroom'); }, 5000);
-    else maybeJoin();
+    // The room normally arrives at once as a retained message. Public relay servers sometimes lose retained messages
+    // (2026-12: a listed room could not be entered — "방을 찾지 못했습니다"), so if it has not come, ask the host for it
+    // directly a few times before giving up. No answer after ~10 s = wrong or expired link, or the host is gone.
+    if (!r.room) {
+      for (const ms of [1200, 3500, 6500]) setTimeout(() => { if (!r.room && !r.closed && r.mq && r.mq.connected) pub('req', { type: 'roomreq', id: r.myId }); }, ms);
+      setTimeout(() => { if (!r.room && !r.closed) cb('onStatus', 'noroom'); }, 10000);
+    } else maybeJoin();
   }
   function setStatus(s) { r.status = s; cb('onStatus', s); }
 
@@ -5365,6 +5371,7 @@ function createRoomLink(o) {
   // ---- host: lobby requests
   function onReq(q) {
     const room = r.room; if (!room) return;
+    if (q.type === 'roomreq') { pub('room', room, true); return; } // someone did not get the room: send it again (same ver: no change for the others)
     const p = room.players.find(x => x.id === q.id), w = watchersOf(room).find(x => x.id === q.id);
     // tournament helpers (2026-11): a spectator pauses / resumes the game; anyone in the room sends everyone back to the
     // lobby once the game is over; anyone in the room picks the next map in the lobby (starting stays with the host)
@@ -5493,7 +5500,7 @@ function createRoomLink(o) {
       }
       pub('p/' + r.myId, null, true);
     }
-    r.closed = true;
+    r.closed = true; clearInterval(r.roomBeat);
     setTimeout(() => r.mq && r.mq.close(), 150);
   };
 
